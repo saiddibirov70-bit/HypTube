@@ -1,0 +1,25 @@
+name: Build
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+  packages: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: unzip -q hyptube.zip
+      - run: bash ./gradlew buildAndroid --no-daemon
+        working-directory: hyptube/hyptube-patches
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hyptube-patches
+          path: hyptube/hyptube-patches/patches/build/libs/*.mpp
+          if-no-files-found: error
